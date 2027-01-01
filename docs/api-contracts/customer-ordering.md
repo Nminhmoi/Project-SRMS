@@ -7,7 +7,13 @@ Trạng thái: **đã chốt theo đề xuất của nhóm**. Hợp đồng này
 ```http
 POST /api/customer/sessions/{sessionId}/orders
 Content-Type: application/json
+Authorization: Bearer {sessionAccessToken}
+Idempotency-Key: {uuid}
 ```
+
+Backend cấp một token opaque ngẫu nhiên, giới hạn cho đúng `ServiceSession`, trong kết quả của luồng mở hoặc khôi phục phiên hiện có. Màn hình bàn giữ token trong `sessionStorage`; token mất hiệu lực khi phiên đóng. `sessionId` chỉ định phiên, không thay thế token xác thực. Endpoint mở/khôi phục phiên chưa được đặt tên trong tài liệu này.
+
+Frontend tạo một UUID cho mỗi lần bấm gửi và gửi qua `Idempotency-Key`. Khi retry cùng một lần gửi sau timeout, frontend phải dùng lại key và body ban đầu. Backend lưu kết quả theo cặp phiên + key: cùng key/body trả lại kết quả order cũ; cùng key nhưng body khác trả `409 IDEMPOTENCY_KEY_REUSED`. Một key mới biểu thị lượt gửi mới.
 
 Request:
 
@@ -65,18 +71,40 @@ Response lỗi dùng dạng:
 | `404` | `SESSION_NOT_FOUND`, `DISH_NOT_FOUND` | Không tìm thấy phiên hoặc món. |
 | `409` | `SESSION_NOT_ACTIVE` | Phiên đã `PaymentPending` hoặc `Closed`. |
 | `409` | `DISH_UNAVAILABLE` | Món vừa chuyển sang không phục vụ; không tạo order. |
-| `401`/`403` | `SESSION_ACCESS_DENIED` | Thiếu hoặc không có quyền gửi order cho phiên. |
+| `401`/`403` | `SESSION_ACCESS_DENIED` | Token thiếu, hết hạn hoặc không thuộc phiên trong URL. |
+| `409` | `IDEMPOTENCY_KEY_REUSED` | Key đã dùng nhưng body request lần này khác body ban đầu. |
 
-Frontend giữ nguyên giỏ món nếu request thất bại, hiển thị `message` và cho phép khách sửa giỏ rồi gửi lại. Khi request đang chạy, khóa nút gửi để tránh double click. Cơ chế idempotency cho retry sau timeout cần được backend và frontend chốt trước khi triển khai retry tự động.
+Frontend giữ nguyên giỏ món nếu request thất bại, hiển thị `message` và cho phép khách sửa giỏ rồi gửi lại. Khi request đang chạy, khóa nút gửi để tránh double click. Nếu retry do timeout, giữ nguyên `Idempotency-Key` và body cho đến khi nhận được kết quả xác định.
 
 ## Cập nhật màn hình bếp
 
-Sau khi transaction tạo order thành công, backend phát sự kiện STOMP `OrderCreated` tới màn hình bếp của chi nhánh tương ứng. Sự kiện chỉ được phát sau commit; frontend khách không gọi API của module bếp và không tự tạo sự kiện realtime.
+Sau khi transaction tạo order thành công, backend phát sự kiện STOMP `OrderCreated` tới `/topic/branches/{branchId}/orders` của chi nhánh chứa bàn. Chỉ phát sau commit; frontend khách không gọi API của module bếp và không tự tạo sự kiện realtime. Backend chỉ cho Chef đã xác thực và được phân công vào chi nhánh subscribe topic đó; không tin `branchId` do client gửi.
 
-Payload STOMP chi tiết và destination/topic được để lại cho hợp đồng realtime dùng chung; backend không được phát sự kiện cho order thất bại.
+Payload STOMP:
+
+```json
+{
+  "eventId": "evt-82c1",
+  "eventType": "OrderCreated",
+  "orderId": 501,
+  "sessionId": 77,
+  "tableId": 5,
+  "orderTime": "2026-04-14T08:30:00Z",
+  "items": [
+    {
+      "orderDetailId": 9001,
+      "dishId": 101,
+      "dishName": "Lẩu Thái Tomyum",
+      "quantity": 1,
+      "status": "Preparing"
+    }
+  ]
+}
+```
+
+Không đưa giá, token truy cập phiên hoặc dữ liệu thành viên vào sự kiện bếp. `eventId` hỗ trợ phía bếp bỏ qua sự kiện lặp nếu broker giao lại.
 
 ## Điểm còn cần chốt trước tích hợp chạy thật
 
-- Cơ chế xác thực màn hình tại bàn và cấp quyền truy cập `sessionId`. Không xem `sessionId` tự nó là thông tin xác thực.
-- Header/cơ chế idempotency để chống tạo order trùng khi client retry sau khi mất kết nối.
-- Destination và payload STOMP dùng chung với module bếp.
+- Endpoint mở/khôi phục phiên, nơi trả `sessionAccessToken`, do luồng mở phiên trong hợp đồng API chung định nghĩa.
+- Cấu hình broker, thời hạn token cụ thể và quy ước envelope STOMP dùng chung (nếu nhóm chọn envelope khác payload mẫu này).

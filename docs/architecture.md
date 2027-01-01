@@ -40,7 +40,7 @@ Các module trên là ranh giới nghiệp vụ đã chốt. Tên package và c�
 - Cách xác thực và phân quyền theo vai trò/chi nhánh.
 - Migration, dữ liệu seed dùng chung và cách mỗi thành viên chạy local.
 
-Hợp đồng tạo order khách tại bàn đã chốt trong [api-contracts/customer-ordering.md](api-contracts/customer-ordering.md). Các mục xác thực phiên, idempotency và chi tiết topic/payload STOMP vẫn cần thống nhất trước khi nối chạy thật. Không tự đổi endpoint hoặc payload đã ghi; nếu cần đổi, cập nhật hợp đồng và xin nhóm review trước.
+Hợp đồng tạo order khách tại bàn, token theo phiên, idempotency và sự kiện STOMP đã chốt trong [api-contracts/customer-ordering.md](api-contracts/customer-ordering.md). Cấu hình broker và luồng mở/khôi phục phiên cần nối vào hợp đồng API chung. Không tự đổi endpoint hoặc payload đã ghi; nếu cần đổi, cập nhật hợp đồng và xin nhóm review trước.
 
 ## Phiên bản và môi trường
 

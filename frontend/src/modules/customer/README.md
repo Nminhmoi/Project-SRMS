@@ -8,7 +8,7 @@ Phạm vi: xem thực đơn tại bàn, chọn/gửi order, xem hóa đơn tạm
 
 `CustomerOrderingModule.jsx` dựng bốn màn hình trong file SRMS UI Kit: thực đơn, giỏ món, theo dõi đơn tại bàn và hóa đơn tạm tính. CSS nằm cạnh component; ảnh món được lưu cục bộ trong `frontend/public/assets/`.
 
-Module giữ giỏ món trong state giao diện. Khi tích hợp, màn cha truyền `onSubmitOrder(items)` theo [hợp đồng API gửi order](../../../../docs/api-contracts/customer-ordering.md), chỉ resolve callback sau khi backend xác nhận tạo order thành công. Nếu chưa truyền callback, nút gửi hiển thị thông báo chưa kết nối và giữ nguyên giỏ.
+Module giữ giỏ món trong state giao diện. Khi tích hợp, màn cha truyền `onSubmitOrder(items)` theo [hợp đồng API gửi order](../../../../docs/api-contracts/customer-ordering.md), chỉ resolve callback sau khi backend xác nhận tạo order thành công. Màn cha chịu trách nhiệm thêm bearer token phiên và tạo/giữ `Idempotency-Key` qua retry. Nếu chưa truyền callback, nút gửi hiển thị thông báo chưa kết nối và giữ nguyên giỏ.
 
 Props tùy chọn:
 
