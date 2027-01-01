@@ -79,7 +79,7 @@ export default function CustomerOrderingModule({
     setSubmitting(true);
     setSubmitMessage('');
     try {
-      await onSubmitOrder(cartItems.map(({ id, quantity }) => ({ id, quantity })));
+      await onSubmitOrder(cartItems.map(({ id, quantity }) => ({ dishId: id, quantity })));
       setSubmittedItems(cartItems);
       setCart({});
       setScreen('orders');

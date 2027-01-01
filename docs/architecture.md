@@ -32,7 +32,7 @@ Kiến trúc và stack dưới đây đã được nhóm thống nhất. Phiên 
 
 Các module trên là ranh giới nghiệp vụ đã chốt. Tên package và cách tổ chức multi-module cần theo cấu trúc repo thực tế; không tạo module rỗng chỉ để khớp danh sách.
 
-## Hợp đồng tích hợp cần thống nhất trước khi chia module
+## Hợp đồng tích hợp
 
 - Quy ước ID, thời gian, tiền tệ, enum trạng thái và lỗi API.
 - DTO/request-response và version API.
@@ -40,7 +40,7 @@ Các module trên là ranh giới nghiệp vụ đã chốt. Tên package và c�
 - Cách xác thực và phân quyền theo vai trò/chi nhánh.
 - Migration, dữ liệu seed dùng chung và cách mỗi thành viên chạy local.
 
-Không tự đặt endpoint, tên bảng hoặc enum mâu thuẫn với Form 3/Class Diagram/ERD. Nếu cần đổi hợp đồng, cập nhật tài liệu này và xin nhóm review trước.
+Hợp đồng tạo order khách tại bàn đã chốt trong [api-contracts/customer-ordering.md](api-contracts/customer-ordering.md). Các mục xác thực phiên, idempotency và chi tiết topic/payload STOMP vẫn cần thống nhất trước khi nối chạy thật. Không tự đổi endpoint hoặc payload đã ghi; nếu cần đổi, cập nhật hợp đồng và xin nhóm review trước.
 
 ## Phiên bản và môi trường
 
