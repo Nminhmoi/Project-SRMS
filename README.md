@@ -6,6 +6,7 @@
 
 - [Luồng nghiệp vụ](docs/business-flows.md): quy tắc và luồng xuyên suốt các phân hệ.
 - [Kiến trúc và công nghệ](docs/architecture.md): stack, ranh giới module và cách các phần kết nối.
+- [Cấu trúc thư mục](docs/repository-structure.md): vị trí mã frontend, backend và cách chia module.
 - [Đóng góp code](CONTRIBUTING.md): quy ước branch, review và bàn giao.
 - [Hướng dẫn cho Codex](AGENTS.md): cách Codex phải đọc và làm việc trong repo.
 
