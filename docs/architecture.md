@@ -44,4 +44,4 @@ Không tự đặt endpoint, tên bảng hoặc enum mâu thuẫn với Form 3/C
 
 ## Phiên bản và môi trường
 
-Nhóm sẽ ghi phiên bản Java, Node.js, package manager, build tool backend, IDE và SQL Server edition tại đây khi chốt cấu hình môi trường. Không commit secret hoặc connection string chứa thông tin thật.
+Frontend dùng **Node.js 26.13.0**, **npm 11.20.0**, **React 19.3.1** và **Vite 8.4.6**. Các dependency được ghim trong `frontend/package.json` và `frontend/package-lock.json`. Không commit secret hoặc connection string chứa thông tin thật. Phiên bản Java, build tool backend, IDE và SQL Server edition sẽ được ghi bổ sung khi nhóm chốt.
