@@ -111,7 +111,11 @@ Frontend giữ nguyên giỏ món nếu request thất bại, hiển thị `mess
 
 ## Cập nhật màn hình bếp
 
-Sau khi transaction tạo order thành công, backend phát sự kiện STOMP `OrderCreated` tới `/topic/branches/{branchId}/orders` của chi nhánh chứa bàn. Chỉ phát sau commit; frontend khách không gọi API của module bếp và không tự tạo sự kiện realtime. Backend chỉ cho Chef đã xác thực và được phân công vào chi nhánh subscribe topic đó; không tin `branchId` do client gửi.
+Broker cho giai đoạn đồ án là **Spring Simple Broker**, chạy cùng backend Spring Boot, phù hợp cấu hình một backend instance. Dùng STOMP endpoint `/ws`, application destination prefix `/app` và broker prefix `/topic`. Client không gửi `OrderCreated` vào `/app`; đây là sự kiện do backend phát.
+
+Sau khi transaction tạo order thành công, backend phát sự kiện STOMP `OrderCreated` tới `/topic/branches/{branchId}/orders` của chi nhánh chứa bàn. Chỉ phát sau commit; frontend khách không gọi API của module bếp và không tự tạo sự kiện realtime. Khi kết nối STOMP, Chef phải xác thực; backend chỉ cho subscribe topic của chi nhánh được phân quyền và không tin `branchId` do client tự gửi.
+
+Simple Broker không phải hàng đợi bền vững và không đồng bộ giữa nhiều backend instance. Khi KDS kết nối lại, nó phải tải danh sách order đang cần chế biến qua API để bù thông báo đã lỡ. Chỉ chuyển sang broker relay/RabbitMQ nếu nhóm triển khai nhiều backend instance hoặc có yêu cầu broker bền vững hơn.
 
 Payload STOMP:
 
@@ -139,4 +143,4 @@ Không đưa giá, token truy cập phiên hoặc dữ liệu thành viên vào 
 
 ## Điểm còn cần chốt trước tích hợp chạy thật
 
-- Cấu hình broker, thời hạn chính xác của `sessionAccessToken` và quy ước envelope STOMP dùng chung (nếu nhóm chọn envelope khác payload mẫu này).
+- Thời hạn chính xác của `sessionAccessToken` và quy ước envelope STOMP dùng chung (nếu nhóm chọn envelope khác payload mẫu này).
