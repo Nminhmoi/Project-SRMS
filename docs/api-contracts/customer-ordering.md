@@ -31,7 +31,9 @@ Response `200 OK` hoặc `201 Created`:
 }
 ```
 
-Backend cấp `sessionAccessToken` opaque, ngẫu nhiên, có quyền trong đúng phiên; token được thu hồi khi phiên đóng. Màn hình giữ token trong `sessionStorage` để khôi phục giao diện sau reload. Nhiều request mở phiên đồng thời cho cùng bàn phải được tuần tự hóa để chỉ có tối đa một phiên chưa đóng. Credential thiết bị phải được cấp khi cài đặt, có thể thu hồi/đổi khi thay thiết bị và không gửi xuống trình duyệt/thiết bị cá nhân của khách.
+Backend cấp `sessionAccessToken` opaque, ngẫu nhiên, có quyền trong đúng phiên; token được thu hồi khi phiên đóng. Màn hình giữ token trong `sessionStorage` để khôi phục giao diện sau reload. Nhiều request mở phiên đồng thời cho cùng bàn phải được tuần tự hóa để chỉ có tối đa một phiên chưa đóng.
+
+Admin đăng ký tablet với bàn khi cài đặt và cấu hình credential thiết bị lên tablet. Backend lưu hash credential, không lưu token rõ; khi thay máy hoặc nghi lộ token, Admin thu hồi credential cũ rồi cấp credential mới. Credential không được gửi xuống trình duyệt/thiết bị cá nhân của khách. Cách cấp ban đầu có thể thực hiện qua cấu hình cài đặt hoặc chức năng quản trị; chưa tạo endpoint quản trị riêng trong hợp đồng này.
 
 ## Tạo order
 
@@ -137,5 +139,4 @@ Không đưa giá, token truy cập phiên hoặc dữ liệu thành viên vào 
 
 ## Điểm còn cần chốt trước tích hợp chạy thật
 
-- Cách cấp ban đầu và lưu trữ an toàn `tableDeviceToken` khi cài đặt/cấu hình tablet.
 - Cấu hình broker, thời hạn chính xác của `sessionAccessToken` và quy ước envelope STOMP dùng chung (nếu nhóm chọn envelope khác payload mẫu này).
