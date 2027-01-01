@@ -2,6 +2,37 @@
 
 Trạng thái: **đã chốt theo đề xuất của nhóm**. Hợp đồng này triển khai một lượt gửi thành một `CustomerOrder` thuộc `ServiceSession` hiện tại, theo [business-flows.md](../business-flows.md).
 
+## Mở hoặc khôi phục phiên từ màn hình tại bàn
+
+Khách không đăng nhập. Mỗi tablet cố định được nhà hàng cấu hình một thông tin xác thực thiết bị riêng, gắn với đúng một bàn. Backend tra `tableId` từ credential; client không tự chọn bàn trong request.
+
+```http
+POST /api/customer/sessions/active
+Authorization: Bearer {tableDeviceToken}
+```
+
+Request body rỗng. `tableDeviceToken` chỉ dùng để chứng minh request đến từ màn hình được cấp cho bàn đó; backend không dùng token này thay quyền truy cập phiên của khách.
+
+- Nếu bàn chưa có phiên chưa đóng, backend tạo `ServiceSession` `Active`, ghi `startTime` và `lastActivityTime`, rồi đặt bàn thành `Occupied`. Trả `201 Created`.
+- Nếu bàn đã có phiên `Active` chưa hết timeout, backend trả chính phiên đó, không tạo phiên thứ hai; cập nhật `lastActivityTime` theo thời điểm server và trả `200 OK`.
+- Nếu phiên `Active` rỗng đã không hoạt động đủ 10 phút, backend đóng phiên với `closeReason = IdleTimeout`, giải phóng bàn rồi tạo phiên mới.
+- Nếu bàn đang có phiên `PaymentPending`, trả `409 TABLE_SESSION_PAYMENT_PENDING`; không tạo phiên mới.
+
+Response `200 OK` hoặc `201 Created`:
+
+```json
+{
+  "sessionId": 77,
+  "tableId": 5,
+  "status": "Active",
+  "startTime": "2026-04-14T08:30:00Z",
+  "lastActivityTime": "2026-04-14T08:30:00Z",
+  "sessionAccessToken": "opaque-token"
+}
+```
+
+Backend cấp `sessionAccessToken` opaque, ngẫu nhiên, có quyền trong đúng phiên; token được thu hồi khi phiên đóng. Màn hình giữ token trong `sessionStorage` để khôi phục giao diện sau reload. Nhiều request mở phiên đồng thời cho cùng bàn phải được tuần tự hóa để chỉ có tối đa một phiên chưa đóng. Credential thiết bị phải được cấp khi cài đặt, có thể thu hồi/đổi khi thay thiết bị và không gửi xuống trình duyệt/thiết bị cá nhân của khách.
+
 ## Tạo order
 
 ```http
@@ -11,7 +42,7 @@ Authorization: Bearer {sessionAccessToken}
 Idempotency-Key: {uuid}
 ```
 
-Backend cấp một token opaque ngẫu nhiên, giới hạn cho đúng `ServiceSession`, trong kết quả của luồng mở hoặc khôi phục phiên hiện có. Màn hình bàn giữ token trong `sessionStorage`; token mất hiệu lực khi phiên đóng. `sessionId` chỉ định phiên, không thay thế token xác thực. Endpoint mở/khôi phục phiên chưa được đặt tên trong tài liệu này.
+`sessionAccessToken` được nhận từ endpoint mở/khôi phục phiên ở phần trên. `sessionId` chỉ định phiên, không thay thế token xác thực.
 
 Frontend tạo một UUID cho mỗi lần bấm gửi và gửi qua `Idempotency-Key`. Khi retry cùng một lần gửi sau timeout, frontend phải dùng lại key và body ban đầu. Backend lưu kết quả theo cặp phiên + key: cùng key/body trả lại kết quả order cũ; cùng key nhưng body khác trả `409 IDEMPOTENCY_KEY_REUSED`. Một key mới biểu thị lượt gửi mới.
 
@@ -106,5 +137,5 @@ Không đưa giá, token truy cập phiên hoặc dữ liệu thành viên vào 
 
 ## Điểm còn cần chốt trước tích hợp chạy thật
 
-- Endpoint mở/khôi phục phiên, nơi trả `sessionAccessToken`, do luồng mở phiên trong hợp đồng API chung định nghĩa.
-- Cấu hình broker, thời hạn token cụ thể và quy ước envelope STOMP dùng chung (nếu nhóm chọn envelope khác payload mẫu này).
+- Cách cấp ban đầu và lưu trữ an toàn `tableDeviceToken` khi cài đặt/cấu hình tablet.
+- Cấu hình broker, thời hạn chính xác của `sessionAccessToken` và quy ước envelope STOMP dùng chung (nếu nhóm chọn envelope khác payload mẫu này).
