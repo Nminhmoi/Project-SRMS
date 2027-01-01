@@ -1,5 +1,12 @@
 # Frontend
 
-Ứng dụng React dùng chung cho khách tại bàn, bếp, thu ngân, quản trị và website. Cấu trúc thư mục thống nhất tại [repository-structure.md](../docs/repository-structure.md).
+Ứng dụng React dùng chung cho khách tại bàn, bếp, thu ngân, quản trị và website, chạy bằng npm + Vite. Cấu trúc thư mục thống nhất tại [repository-structure.md](../docs/repository-structure.md).
 
-Chưa tạo manifest hoặc cài dependency vì nhóm chưa ghi package manager và phiên bản công cụ vào `docs/architecture.md`.
+Chạy giao diện local:
+
+```powershell
+npm install
+npm run dev
+```
+
+Mở địa chỉ local mà Vite in ra trong terminal.
