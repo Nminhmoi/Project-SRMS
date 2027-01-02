@@ -10,3 +10,11 @@ npm run dev
 ```
 
 Mở địa chỉ local mà Vite in ra trong terminal.
+
+Website công khai có entry point riêng: `http://localhost:5173/web.html`. Ba mục điều hướng là thực đơn, thành viên và hỗ trợ/đánh giá.
+
+Build riêng website:
+
+```powershell
+npx vite build --config src/modules/web/vite.web.config.mjs
+```
