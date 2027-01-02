@@ -26,7 +26,7 @@ Kiến trúc và stack dưới đây đã được nhóm thống nhất. Phiên 
 - `customer`: thực đơn tại bàn, giỏ món, gửi lượt gọi, xem trạng thái và hóa đơn tạm tính.
 - `kitchen`: nhận lượt gọi và cập nhật trạng thái chuẩn bị món.
 - `cashier`: tra cứu đơn/hóa đơn, xác nhận thanh toán và in hóa đơn.
-- `admin`: quản lý tài khoản, chi nhánh, bàn, món và giá theo quyền được giao.
+- `admin`: Admin toàn chuỗi quản lý tài khoản, chi nhánh, bàn, món và giá; Admin chi nhánh chỉ quản lý tài khoản và bàn thuộc chi nhánh được gán.
 - `web`: tra cứu nội dung dành cho khách web theo Form 3 đã chốt.
 - `shared`: kiểu dữ liệu/tiện ích chỉ đặt ở đây khi có nhiều module thật sự dùng chung.
 
