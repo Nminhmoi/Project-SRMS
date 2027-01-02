@@ -93,7 +93,7 @@ export default function MenuLookupPage() {
               {visibleItems.map((item) => (
                 <article className="web-dish-card" key={item.id}>
                   {item.image ? (
-                    <img className="web-dish-image" src={item.image} alt={item.name} />
+                    <img className="web-dish-image" src={item.image} alt={item.name} loading="lazy" decoding="async" />
                   ) : (
                     <div className="web-dish-placeholder" aria-hidden="true">SRMS</div>
                   )}

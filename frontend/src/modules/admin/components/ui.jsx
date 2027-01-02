@@ -33,5 +33,5 @@ export function DishImage({src,name}){
   const [failed,setFailed]=useState(false);
   useEffect(()=>setFailed(false),[src]);
   const display=!!src&&(/^(https?:|blob:|data:image\/|\/)/i.test(src));
-  return display&&!failed?<img className="sa-dish-img" src={src} alt={name} onError={()=>setFailed(true)}/>:<div className="sa-dish-placeholder" aria-label={'Chưa có ảnh '+name}>Ảnh</div>;
+  return display&&!failed?<img className="sa-dish-img" src={src} alt={name} loading="lazy" decoding="async" onError={()=>setFailed(true)}/>:<div className="sa-dish-placeholder" aria-label={'Chưa có ảnh '+name}>Ảnh</div>;
 }

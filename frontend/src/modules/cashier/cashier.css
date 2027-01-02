@@ -2,30 +2,30 @@
    Scoped design tokens aligned with Form No.6/DD. */
 
 .pos-root {
-  --pos-primary: #FF5722;
-  --pos-primary-hover: #E64A19;
-  --pos-bg: #F5F6F8;
-  --pos-surface: #FFFFFF;
-  --pos-border: #E0E0E0;
+  --pos-primary: var(--ui-primary);
+  --pos-primary-hover: var(--ui-primary-active);
+  --pos-bg: var(--ui-background);
+  --pos-surface: var(--ui-surface);
+  --pos-border: var(--ui-border);
   --pos-border-strong: #CBD5E1;
-  --pos-text: #1E293B;
-  --pos-muted: #64748B;
-  --pos-green-bg: #DCFCE7;
-  --pos-green-text: #166534;
-  --pos-amber-bg: #FEF3C7;
-  --pos-amber-text: #92400E;
+  --pos-text: var(--ui-text);
+  --pos-muted: var(--ui-muted);
+  --pos-green-bg: var(--ui-green-bg);
+  --pos-green-text: var(--ui-green);
+  --pos-amber-bg: var(--ui-amber-bg);
+  --pos-amber-text: var(--ui-amber);
   --pos-amber-border: rgba(245, 158, 11, 0.4);
-  --pos-red-bg: #FEE2E2;
-  --pos-red-text: #991B1B;
+  --pos-red-bg: var(--ui-red-bg);
+  --pos-red-text: var(--ui-red);
   --pos-radius-card: 12px;
   --pos-radius-btn: 8px;
   --pos-radius-pill: 999px;
-  --pos-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+  --pos-shadow: var(--ui-shadow-card);
 
   min-height: 100vh;
   background: var(--pos-bg);
   color: var(--pos-text);
-  font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  font-family: var(--ui-font);
   font-size: 14px;
   line-height: 1.4;
 }
@@ -182,7 +182,7 @@
 }
 
 .pos-user-role {
-  font-size: 11px;
+  font-size: 12px;
   color: var(--pos-muted);
   line-height: 1.2;
 }
@@ -198,7 +198,7 @@
   border-radius: 999px;
   background: var(--pos-primary);
   color: #FFFFFF;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
   display: inline-flex;
   align-items: center;
@@ -281,7 +281,7 @@
 }
 
 .pos-btn-sm {
-  min-height: 36px;
+  min-height: 40px;
   padding: 0 12px;
   font-size: 13px;
 }
@@ -293,8 +293,9 @@
 }
 
 .pos-icon-btn {
-  width: 36px;
-  height: 36px;
+  width: 40px;
+  height: 40px;
+  min-height: 40px;
   border-radius: 8px;
   border: none;
   background: transparent;
@@ -530,7 +531,7 @@
 }
 
 .pos-table-order {
-  font-size: 11px;
+  font-size: 12px;
   color: var(--pos-muted);
   margin-top: 2px;
 }
@@ -772,6 +773,7 @@
 }
 
 .pos-quick-btn {
+  min-height: 40px;
   height: 32px;
   padding: 0 12px;
   border-radius: 8px;
@@ -903,5 +905,13 @@
   .pos-qr-card {
     flex-direction: column;
     align-items: flex-start;
+  }
+  .pos-root .pos-btn,
+  .pos-root .pos-icon-btn,
+  .pos-root .pos-quick-btn {
+    min-height: 44px;
+  }
+  .pos-root .pos-icon-btn {
+    width: 44px;
   }
 }

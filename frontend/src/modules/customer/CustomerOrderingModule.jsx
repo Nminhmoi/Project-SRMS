@@ -191,7 +191,7 @@ function DishCard({ dish, quantity, onQuantity }) {
   return (
     <article className="srms-dish-card">
       <div className="srms-dish-image-wrap">
-        <img className="srms-dish-image" src={dish.image} alt={dish.name} />
+        <img className="srms-dish-image" src={dish.image} alt={dish.name} loading="lazy" decoding="async" />
         <span className={`srms-availability ${dish.available ? 'available' : 'unavailable'}`}>
           <i />{dish.available ? 'Đang phục vụ' : 'Tạm hết'}
         </span>
