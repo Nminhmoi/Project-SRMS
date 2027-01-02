@@ -1,9 +1,8 @@
 import React, {useState} from 'react';
 import { Alert, Button, TextInput } from '../components/ui.jsx';
-import { DEMO_LOGIN } from '../services/demoAdminService.js';
-export default function LoginPage({onLogin,showDemo}){
-  const [username,setUsername]=useState(showDemo?DEMO_LOGIN.username:'');
-  const [password,setPassword]=useState(showDemo?DEMO_LOGIN.password:'');
+export default function LoginPage({onLogin}){
+  const [username,setUsername]=useState('');
+  const [password,setPassword]=useState('');
   const [message,setMessage]=useState('');
   const [busy,setBusy]=useState(false);
   async function submit(e){
@@ -14,7 +13,7 @@ export default function LoginPage({onLogin,showDemo}){
     <section className="sa-login-brand">
       <div className="sa-brand"><span className="sa-brand-mark">S</span><strong>SRMS</strong></div>
       <div className="sa-login-message"><h1>Quản trị nhà hàng</h1><p>Quản lý danh mục món ăn, tài khoản, chi nhánh và bàn ăn trong cùng một hệ thống.</p><div className="sa-brand-accent"/></div>
-      <p className="sa-login-branch">Chi nhánh Thanh Trì</p>
+      <p className="sa-login-branch">Quản trị toàn chuỗi và chi nhánh</p>
     </section>
     <section className="sa-login-content">
       <form className="sa-login-card" onSubmit={submit}>

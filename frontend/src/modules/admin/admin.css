@@ -152,3 +152,32 @@ body:has(> #root > .srms-admin) { margin:0; }
 @media(max-width:1150px){.sa-table-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.sa-header-branch{gap:12px}.sa-profile{padding-right:0}.sa-branch-row{flex-wrap:wrap}}
 @media(max-width:850px){.sa-layout{grid-template-columns:200px minmax(0,1fr)}.sa-table-grid,.sa-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.sa-header-branch span{display:none}.sa-content{padding:20px}.sa-login{grid-template-columns:1fr}.sa-login-brand{min-height:260px;padding:24px;gap:24px}.sa-login-message{margin-top:0}.sa-login-content{padding:24px}.sa-page-heading{flex-wrap:wrap}}
 @media(max-width:600px){.sa-layout{grid-template-columns:1fr}.sa-sidebar{position:static;height:auto;min-height:0;padding:12px}.sa-sidebar nav{display:flex;flex-wrap:wrap}.sa-side-rule,.sa-sidebar>h2{display:none}.sa-sidebar-footer{margin-top:12px;display:flex;align-items:center;justify-content:space-between}.sa-header{padding:0 16px}.sa-stats{grid-template-columns:1fr}.sa-table-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.sa-page-heading>.sa-button{width:100%}.sa-panel-heading{flex-direction:column}.sa-login-card{padding:24px}}
+
+/* Role-based management overview */
+.sa-overview-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.sa-overview-branch{display:grid;align-content:start;gap:12px;border:1px solid var(--line);border-radius:12px;padding:16px;min-width:0}
+.sa-overview-branch-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.sa-overview-branch h3{font-size:18px;overflow-wrap:anywhere}
+.sa-overview-branch .sa-muted{margin-top:-6px}
+.sa-overview-metric{display:flex;justify-content:space-between;align-items:center;gap:12px;border-top:1px solid var(--line);padding-top:10px}
+.sa-overview-metric span{color:var(--muted)}
+.sa-overview-branch .sa-button{margin-top:4px}
+.sa-overview-actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:12px}
+.sa-own-account{display:block;margin-top:4px}
+.srms-admin select:disabled{background:var(--neutral);color:var(--muted);cursor:not-allowed}
+@media(max-width:1150px){.sa-overview-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:850px){.sa-overview-grid{grid-template-columns:1fr}}
+
+/* Admin V3 table lifecycle and device identity; preserve shared SRMS palette. */
+.sa-table-retired{background:#F8FAFC}
+.sa-device{width:100%;overflow-wrap:anywhere}
+.sa-device .sa-badge{justify-self:start}
+.sa-device-button{width:100%;white-space:normal}
+.sa-table-tile .sa-table-lifecycle-actions{flex-wrap:wrap}
+.sa-table-lifecycle-actions .sa-button{white-space:normal;flex-basis:auto}
+.sa-table-filter{min-width:180px}
+.sa-device-summary{display:grid;justify-items:start;gap:8px}
+.sa-device-detail{display:flex;justify-content:space-between;align-items:center;gap:12px;padding-top:12px;border-top:1px solid var(--line);overflow-wrap:anywhere}
+.sa-device-detail>span:first-child{color:var(--muted)}
+.sa-device-dialog-actions{flex-wrap:wrap}
+.sa-device-dialog-actions .sa-button{white-space:normal}
