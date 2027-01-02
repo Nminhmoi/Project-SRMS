@@ -1,4 +1,4 @@
-import { validateDish, validateUser, validateBranch, validateTable, tableCanDelete, dishCanDelete } from '../domain/adminDomain.js';
+import { validateDish, validateUser, validateBranch, validateTable, tableCanRetire, tableCanReactivate, tableInService, credentialActions, dishCanDelete, canManageAccount, canAssignRole } from '../domain/adminDomain.js';
 
 /** In-memory demo fixtures only. No production credentials, API endpoints or DB changes. */
 export const DEMO_LOGIN = Object.freeze({ username: 'admin.q1', password: 'demo123' });
@@ -12,10 +12,17 @@ export const createSeed = () => ({
     {id:'M006',name:'Đậu hũ non',category:'Món kèm',image:'dau-hu.jpg',price:35000,isDeleted:false},
   ],
   users: [
-    {id:'U001',username:'admin.q1',fullName:'Quản trị viên',role:'Admin',branchId:'',status:'Active'},
+    {id:'U001',username:'admin.q1',fullName:'Quản trị toàn chuỗi',role:'Admin',branchId:'',status:'Active'},
     {id:'U002',username:'chef.q1',fullName:'Hoàng Khánh Nguyên',role:'Chef',branchId:'CN001',status:'Active'},
     {id:'U003',username:'cashier.q1',fullName:'Lưu Nguyên Vũ',role:'Cashier',branchId:'CN001',status:'Active'},
     {id:'U004',username:'chef.old',fullName:'Nhân viên mẫu',role:'Chef',branchId:'CN001',status:'Locked'},
+    {id:'U005',username:'admin.thanhtri',fullName:'Quản trị Thanh Trì',role:'Admin',branchId:'CN001',status:'Active'},
+    {id:'U006',username:'admin.haibatrung',fullName:'Quản trị Hai Bà Trưng',role:'Admin',branchId:'CN002',status:'Active'},
+    {id:'U007',username:'admin.tanmai',fullName:'Quản trị Tân Mai',role:'Admin',branchId:'CN003',status:'Active'},
+    {id:'U008',username:'chef.haibatrung',fullName:'Đầu bếp Hai Bà Trưng',role:'Chef',branchId:'CN002',status:'Active'},
+    {id:'U009',username:'cashier.haibatrung',fullName:'Thu ngân Hai Bà Trưng',role:'Cashier',branchId:'CN002',status:'Active'},
+    {id:'U010',username:'chef.tanmai',fullName:'Đầu bếp Tân Mai',role:'Chef',branchId:'CN003',status:'Active'},
+    {id:'U011',username:'cashier.tanmai',fullName:'Thu ngân Tân Mai',role:'Cashier',branchId:'CN003',status:'Active'},
   ],
   branches: [
   {id:'CN001',name:'Chi nhánh Thanh Trì',address:'Thanh Trì, Hà Nội',phone:'',status:'Active'},
@@ -28,7 +35,13 @@ export const createSeed = () => ({
       branchId,
       number: 'Bàn ' + String(i+1).padStart(2,'0'),
       deviceCode: branchId + '-TAB-' + String(i+1).padStart(3,'0'),
-      status: branchIndex===0 && i===4 ? 'Occupied' : 'Available'
+      status: branchIndex===0 && i===4 ? 'Occupied' : 'Available',
+      // Synthetic view-model states, not real provisioned tablet credentials.
+      isInService:true,
+      credentialStatus: branchIndex===0 && (i===0 || i===4) ? 'Issued' : 'NotIssued',
+      credentialRevision: branchIndex===0 && (i===0 || i===4) ? 1 : 0,
+      credentialUpdatedAt:null,
+      credentialUpdatedBy:null
     }))
   ),
   priceHistory: [],
@@ -47,6 +60,15 @@ const nextId = (records,prefix) => {
 };
 export function createDemoAdminService(initial = createSeed()) {
   let data = clone(initial);
+  // Never store or return credential/token/hash values in the Admin table model.
+  // Accept older fixtures while retaining only public fields and mock metadata.
+  data.tables=data.tables.map(t=>({
+    id:t.id,branchId:t.branchId,number:t.number,deviceCode:t.deviceCode,status:t.status,
+    isInService:t.isInService!==false,
+    credentialStatus:['Issued','Revoked'].includes(t.credentialStatus)?t.credentialStatus:'NotIssued',
+    credentialRevision:Number.isSafeInteger(t.credentialRevision)&&t.credentialRevision>=0?t.credentialRevision:0,
+    credentialUpdatedAt:t.credentialUpdatedAt??null,credentialUpdatedBy:t.credentialUpdatedBy??null,
+  }));
   // Synthetic demo passwords are private to this service; never persist them.
   const passwords = new Map(data.users.map(u=>[u.id,DEMO_LOGIN.password]));
   let actorId = null, offline = false;
@@ -63,7 +85,9 @@ export function createDemoAdminService(initial = createSeed()) {
     const tables = data.tables.filter(t => t.branchId === scope);
     const tableIds = new Set(tables.map(t => t.id));
     return clone({...data,
-      users:data.users.filter(u=>u.branchId===scope),
+      // Keep the signed-in actor for session refresh; other Admins are managed by Boss.
+      users:data.users.filter(u=>u.id===actorId || (u.branchId===scope && u.role!=='Admin')),
+      dishes:[],priceHistory:[],
       branches:data.branches.filter(b=>b.id===scope),tables,
       activeSessions:data.activeSessions.filter(s=>tableIds.has(s.tableId)),
       activeOrders:data.activeOrders.filter(o=>tableIds.has(o.tableId))
@@ -75,8 +99,25 @@ export function createDemoAdminService(initial = createSeed()) {
   const checkChainAdmin=actor=>{
     if(actor.branchId) throw new AdminDemoError('Admin chi nhánh không có quyền quản lý cấu hình toàn chuỗi.');
   };
+  const scopedTable=(actor,id)=>{
+    const t=data.tables.find(t=>t.id===id);
+    if(!t) throw new AdminDemoError('Không tìm thấy bàn.');
+    checkScope(actor,t.branchId);
+    return t;
+  };
+  const updateTable=(id,patch)=>{
+    data.tables=data.tables.map(t=>t.id===id?{...t,...patch}:t);
+    return snapshot();
+  };
+  const credentialPatch=(table,actor,action)=>({
+    credentialStatus:action==='revoke'?'Revoked':'Issued',
+    credentialRevision:table.credentialRevision+(action==='revoke'?0:1),
+    credentialUpdatedAt:new Date().toISOString(),
+    credentialUpdatedBy:actor.id,
+  });
   return {
     async login({username,password}) {
+      actorId=null;
       checkNetwork();
       const u=data.users.find(u=>u.username.toLowerCase()===clean(username).toLowerCase());
       if (!u || passwords.get(u.id)!==password) throw new AdminDemoError('Tên đăng nhập hoặc mật khẩu không chính xác. Vui lòng thử lại.');
@@ -105,10 +146,15 @@ export function createDemoAdminService(initial = createSeed()) {
       data.dishes=data.dishes.map(d=>d.id===id?{...d,isDeleted:true}:d); return snapshot();
     },
     async saveUser(form,id){
-      const actor=checkAdmin(); checkScope(actor,form.branchId||''); errorIf(validateUser(form,data.users,data.branches,id),'Vui lòng kiểm tra thông tin tài khoản.');
+      const actor=checkAdmin();
       const existing=data.users.find(u=>u.id===id);
       if(id&&!existing) throw new AdminDemoError('Không tìm thấy tài khoản.');
-      if(existing)checkScope(actor,existing.branchId);
+      if(existing && !canManageAccount(actor,existing)) throw new AdminDemoError('Bạn không có quyền quản lý tài khoản này.');
+      if(!canAssignRole(actor,form.role)) throw new AdminDemoError('Bạn không có quyền cấp vai trò này.');
+      checkScope(actor,form.branchId||'');
+      if(existing?.id===actor.id && (form.role!==actor.role || (form.branchId||'')!==(actor.branchId||'')))
+        throw new AdminDemoError('Không thể tự thay đổi vai trò hoặc phạm vi quản trị.');
+      errorIf(validateUser(form,data.users,data.branches,id),'Vui lòng kiểm tra thông tin tài khoản.');
       const record={id:existing?.id||nextId(data.users,'U'),username:clean(form.username),fullName:clean(form.fullName),role:form.role,branchId:form.branchId||'',status:existing?.status||'Active'};
       if(form.password) passwords.set(record.id,form.password);
       if(existing) data.users=data.users.map(u=>u.id===id?record:u); else data.users.push(record);
@@ -117,7 +163,8 @@ export function createDemoAdminService(initial = createSeed()) {
     async toggleUser(id){
       const actor=checkAdmin(); const u=data.users.find(u=>u.id===id);
       if(!u) throw new AdminDemoError('Không tìm thấy tài khoản.');
-      checkScope(actor,u.branchId);
+      if(!canManageAccount(actor,u)) throw new AdminDemoError('Bạn không có quyền quản lý tài khoản này.');
+      if(u.id===actor.id) throw new AdminDemoError('Không thể tự khóa tài khoản đang đăng nhập.');
       data.users=data.users.map(v=>v.id===id?{...v,status:v.status==='Active'?'Locked':'Active'}:v); return snapshot();
     },
     async saveBranch(form,id){
@@ -134,18 +181,37 @@ export function createDemoAdminService(initial = createSeed()) {
       if(id&&!existing) throw new AdminDemoError('Không tìm thấy bàn.');
       const branchId=existing?.branchId||form.branchId;
       checkScope(actor,branchId);
+      if(existing&&!tableInService(existing)) throw new AdminDemoError('Hãy kích hoạt lại bàn trước khi chỉnh sửa thông tin.');
       if(!data.branches.some(b=>b.id===branchId)) throw new AdminDemoError('Chi nhánh không tồn tại.');
       errorIf(validateTable({...form,branchId},data.tables,id),'Vui lòng kiểm tra mã bàn hoặc mã thiết bị.');
-      const record={id:existing?.id||nextId(data.tables,'T'),branchId,number:clean(form.number),deviceCode:clean(form.deviceCode),status:existing?.status||'Available'};
+      const record={
+        ...(existing||{id:nextId(data.tables,'T'),status:'Available',isInService:true,
+          credentialStatus:'NotIssued',credentialRevision:0,credentialUpdatedAt:null,credentialUpdatedBy:null}),
+        branchId,number:clean(form.number),deviceCode:clean(form.deviceCode),
+      };
       if(existing) data.tables=data.tables.map(t=>t.id===id?record:t); else data.tables.push(record);
       return snapshot();
     },
-    async deleteTable(id){
-      const actor=checkAdmin(); const t=data.tables.find(t=>t.id===id);
-      if(!t) throw new AdminDemoError('Không tìm thấy bàn.');
-      checkScope(actor,t.branchId);
-      if(!tableCanDelete(t,data.activeSessions)) throw new AdminDemoError('Không thể xóa bàn đang có phiên phục vụ chưa đóng hoặc có hóa đơn chưa thanh toán.');
-      data.tables=data.tables.filter(t=>t.id!==id); return snapshot();
+    // Local lifecycle flow; no physical deletion or proposed backend endpoint.
+    async retireTable(id){
+      const actor=checkAdmin(),t=scopedTable(actor,id);
+      if(!tableCanRetire(t,data.activeSessions,data.activeOrders))
+        throw new AdminDemoError('Không thể ngừng sử dụng bàn đã ngừng hoặc còn phiên phục vụ/hóa đơn chưa hoàn tất.');
+      const revoked=t.credentialStatus==='Issued'?credentialPatch(t,actor,'revoke'):{};
+      return updateTable(id,{isInService:false,...revoked});
+    },
+    async reactivateTable(id){
+      const actor=checkAdmin(),t=scopedTable(actor,id);
+      if(!tableCanReactivate(t,data.activeSessions,data.activeOrders)) throw new AdminDemoError('Không thể kích hoạt lại bàn ở trạng thái hiện tại.');
+      // A revoked credential never becomes issued just because the table is reactivated.
+      return updateTable(id,{isInService:true});
+    },
+    async manageDeviceCredential(id,action){
+      const actor=checkAdmin(),t=scopedTable(actor,id);
+      if(!credentialActions(t).includes(action))
+        throw new AdminDemoError('Không thể thực hiện thao tác credential ở trạng thái hiện tại.');
+      // Emulate status/revision only. Real issue/revoke, hash storage and secure tablet provisioning belong to backend.
+      return updateTable(id,credentialPatch(t,actor,action));
     },
   };
 }

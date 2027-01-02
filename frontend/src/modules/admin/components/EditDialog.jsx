@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Alert, Button, Modal, ModalActions, SelectInput, TextInput, DishImage, Field } from './ui.jsx';
-import { formatMoney } from '../domain/adminDomain.js';
-const roleOptions=[{value:'Chef',label:'Chef — Đầu bếp'},{value:'Cashier',label:'Cashier — Thu ngân'},{value:'Admin',label:'Admin — Quản trị viên'}];
+import { formatMoney, canAssignRole, isChainAdmin } from '../domain/adminDomain.js';
+const roleOptions=[{value:'Chef',label:'Chef — Đầu bếp'},{value:'Cashier',label:'Cashier — Thu ngân'},{value:'Admin',label:'Admin — Quản trị'}];
 const branchStatus=[{value:'Active',label:'Hoạt động'},{value:'Inactive',label:'Không hoạt động'}];
 const titles={
   dish:['Thêm món ăn mới','Chỉnh sửa món ăn'],
@@ -15,8 +15,8 @@ function initial(type,record,branchId){
   if(type==='branch')return record?{...record}:{name:'',address:'',phone:'',status:'Active'};
   return record?{...record}:{branchId,number:'',deviceCode:''};
 }
-export default function EditDialog({type,record,data,branchId,onClose,onSave}){
-  const [form,setForm]=useState(()=>initial(type,record,branchId));
+export default function EditDialog({type,record,actor,data,branchId,onClose,onSave}){
+  const [form,setForm]=useState(()=>initial(type,record,actor.branchId||branchId));
   const [errors,setErrors]=useState({});
   const [message,setMessage]=useState('');
   const [busy,setBusy]=useState(false);
@@ -32,6 +32,9 @@ export default function EditDialog({type,record,data,branchId,onClose,onSave}){
     if(tempUrl.current)URL.revokeObjectURL(tempUrl.current);
     tempUrl.current=URL.createObjectURL(file);setUploadName(file.name);update('image',tempUrl.current);
   }
+  const chain=isChainAdmin(actor);
+  const self=record?.id===actor.id && type==='user';
+  const permittedRoles=roleOptions.filter(o=>canAssignRole(actor,o.value));
   const branches=[{value:'',label:form.role==='Admin'?'Toàn chuỗi (không gắn chi nhánh)':'Chọn chi nhánh'},...data.branches.map(b=>({value:b.id,label:b.name}))];
   return <Modal title={titles[type][record?1:0]} onClose={onClose} busy={busy}>
     <form onSubmit={save} noValidate>
@@ -59,8 +62,8 @@ export default function EditDialog({type,record,data,branchId,onClose,onSave}){
           <TextInput {...fields('fullName','Họ tên',{required:true,placeholder:'Nhập họ tên',autoFocus:true})}/>
           <TextInput {...fields('username','Tên đăng nhập',{required:true,autoComplete:'off'})}/>
           <TextInput {...fields('password',record?'Mật khẩu (không đổi nếu để trống)':'Mật khẩu',{required:!record,type:'password',autoComplete:'new-password'})}/>
-          <SelectInput {...fields('role','Vai trò',{required:true,options:roleOptions})}/>
-          <SelectInput {...fields('branchId','Chi nhánh',{required:form.role!=='Admin',options:branches,help:'Chef và Cashier bắt buộc có chi nhánh; Admin có thể quản trị toàn chuỗi.'})}/>
+          <SelectInput {...fields('role','Vai trò',{required:true,options:permittedRoles,disabled:self})}/>
+          <SelectInput {...fields('branchId','Chi nhánh',{required:form.role!=='Admin',options:branches,disabled:!chain||self,help:!chain?'Nhân viên thuộc chi nhánh bạn quản lý.':form.role==='Admin'?'Chọn một chi nhánh để cấp quyền Admin chi nhánh; chọn Toàn chuỗi để cấp quyền Boss.':'Chef và Cashier bắt buộc có chi nhánh.'})}/>
         </>}
         {type==='branch'&&<>
           <TextInput {...fields('name','Tên chi nhánh',{required:true,autoFocus:true,placeholder:'VD: Chi nhánh Cầu Giấy'})}/>
@@ -71,7 +74,7 @@ export default function EditDialog({type,record,data,branchId,onClose,onSave}){
         {type==='table'&&<>
           <TextInput id="table-branch" label="Chi nhánh" value={data.branches.find(b=>b.id===form.branchId)?.name||''} disabled/>
           <TextInput {...fields('number','Mã số bàn',{required:true,placeholder:'VD: Bàn 09',autoFocus:true})}/>
-          <TextInput {...fields('deviceCode','Mã thiết bị',{required:true,placeholder:'VD: '+form.branchId+'-TAB-009'})}/>
+          <TextInput {...fields('deviceCode','Mã nhận diện thiết bị',{required:true,placeholder:'VD: '+form.branchId+'-TAB-009',help:'Mã công khai (deviceCode), không phải credential. Cấp hoặc thu hồi credential tại mục Quản lý xác thực.'})}/>
         </>}
       </div>
       <ModalActions onClose={onClose} busy={busy}/>
