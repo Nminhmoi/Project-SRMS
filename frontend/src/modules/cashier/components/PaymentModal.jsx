@@ -85,6 +85,7 @@ export default function PaymentModal({
             type="button"
             className="pos-icon-btn"
             aria-label="Đóng"
+            disabled={submitting}
             onClick={onClose}
           >
             ✕
@@ -96,6 +97,7 @@ export default function PaymentModal({
             <button
               type="button"
               role="tab"
+              disabled={submitting}
               aria-selected={method === 'Cash'}
               className={`pos-method-btn ${method === 'Cash' ? 'is-active' : ''}`}
               onClick={() => {
@@ -108,6 +110,7 @@ export default function PaymentModal({
             <button
               type="button"
               role="tab"
+              disabled={submitting}
               aria-selected={method === 'BankTransfer'}
               className={`pos-method-btn ${method === 'BankTransfer' ? 'is-active' : ''}`}
               onClick={() => {
@@ -131,6 +134,7 @@ export default function PaymentModal({
                 <input
                   id="pos-cash-input"
                   type="number"
+                  disabled={submitting}
                   step="1000"
                   min="0"
                   value={cashReceived}
@@ -142,6 +146,7 @@ export default function PaymentModal({
                   <button
                     type="button"
                     className="pos-quick-btn"
+                    disabled={submitting}
                     onClick={() => setCashReceived(String(totalAmount))}
                   >
                     Đúng tiền ({formatVnd(totalAmount)})
@@ -149,6 +154,7 @@ export default function PaymentModal({
                   <button
                     type="button"
                     className="pos-quick-btn"
+                    disabled={submitting}
                     onClick={() => setCashReceived('500000')}
                   >
                     500.000đ
@@ -156,6 +162,7 @@ export default function PaymentModal({
                   <button
                     type="button"
                     className="pos-quick-btn"
+                    disabled={submitting}
                     onClick={() => setCashReceived('1000000')}
                   >
                     1.000.000đ
@@ -163,6 +170,7 @@ export default function PaymentModal({
                   <button
                     type="button"
                     className="pos-quick-btn is-danger"
+                    disabled={submitting}
                     onClick={() => setCashReceived('400000')}
                   >
                     Test thiếu tiền (400.000đ)
@@ -228,6 +236,7 @@ export default function PaymentModal({
                 <input
                   id="pos-transfer-ref"
                   type="text"
+                  disabled={submitting}
                   value={referenceCode}
                   onChange={(e) => setReferenceCode(e.target.value)}
                   placeholder="Ví dụ: FT261231998821"
@@ -239,6 +248,7 @@ export default function PaymentModal({
               <label className="pos-confirm-check">
                 <input
                   type="checkbox"
+                  disabled={submitting}
                   checked={transferConfirmed}
                   onChange={(e) => setTransferConfirmed(e.target.checked)}
                 />
@@ -260,7 +270,12 @@ export default function PaymentModal({
 
         {/* Form No.6/DD: Hủy on the left, primary action on the right */}
         <div className="pos-modal-footer">
-          <button type="button" className="pos-btn pos-btn-secondary" onClick={onClose}>
+          <button
+            type="button"
+            className="pos-btn pos-btn-secondary"
+            disabled={submitting}
+            onClick={onClose}
+          >
             Hủy
           </button>
           <button

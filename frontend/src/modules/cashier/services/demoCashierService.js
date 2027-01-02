@@ -35,6 +35,7 @@ const DEMO_MEMBER = {
 
 function createInitialDb() {
   return {
+    members: [{ ...DEMO_MEMBER }],
     nextInvoiceSeq: 6,
     tables: [
       { id: 'T01', code: 'Bàn 01', status: 'Available', sessionId: null },
@@ -342,6 +343,7 @@ export function createDemoCashierService() {
     return {
       branch: clone(BRANCH),
       cashier: clone(CASHIER),
+      members: clone(db.members),
       tables,
       supportRequests: clone(db.supportRequests),
       report: {
@@ -371,7 +373,8 @@ export function createDemoCashierService() {
       if (session.member) {
         session.member = null;
       } else {
-        session.member = { ...DEMO_MEMBER };
+        const member = db.members.find((item) => item.id === DEMO_MEMBER.id);
+        session.member = member ? { ...member } : null;
       }
       if (session.invoice && session.invoice.status === 'Unpaid') {
         const total = calculateOrderTotal(session.items);
@@ -492,6 +495,8 @@ export function createDemoCashierService() {
         cashierName: CASHIER.fullName,
         paymentTime,
       };
+      const member = db.members.find((item) => item.id === session.member?.id);
+      if (member) member.points += pointsEarned;
 
       // Close session & release table (UC06 BR06)
       session.status = 'Closed';

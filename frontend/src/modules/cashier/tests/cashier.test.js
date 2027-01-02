@@ -77,6 +77,10 @@ test('demoCashierService pays Bàn 05 and releases table to Available', async ()
   const table05 = initial.tables.find((t) => t.id === 'T05');
   assert.equal(table05.session.totalAmount, 490000);
   assert.equal(table05.session.pointsEarned, 49);
+  assert.equal(
+    initial.members.find((member) => member.id === 'MEM-049').points,
+    120,
+  );
 
   const failTransfer = await service.completePayment({
     tableId: 'T05',
@@ -84,6 +88,10 @@ test('demoCashierService pays Bàn 05 and releases table to Available', async ()
     transferConfirmed: false,
   });
   assert.equal(failTransfer.ok, false);
+  assert.equal(
+    (await service.loadState()).members.find((member) => member.id === 'MEM-049').points,
+    120,
+  );
 
   const okCash = await service.completePayment({
     tableId: 'T05',
@@ -93,6 +101,18 @@ test('demoCashierService pays Bàn 05 and releases table to Available', async ()
   assert.equal(okCash.ok, true);
   assert.equal(okCash.receipt.changeAmount, 10000);
   assert.equal(okCash.receipt.pointsEarned, 49);
+  assert.equal(okCash.snapshot.members.find((member) => member.id === 'MEM-049').points, 169);
+
+  const duplicatePayment = await service.completePayment({
+    tableId: 'T05',
+    method: 'Cash',
+    amountReceived: 500000,
+  });
+  assert.equal(duplicatePayment.ok, false);
+  assert.equal(
+    (await service.loadState()).members.find((member) => member.id === 'MEM-049').points,
+    169,
+  );
 
   const updatedTable05 = okCash.snapshot.tables.find((t) => t.id === 'T05');
   assert.equal(updatedTable05.status, 'Available');
