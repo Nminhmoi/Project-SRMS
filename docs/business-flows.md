@@ -8,9 +8,10 @@ Tài liệu này là hợp đồng nghiệp vụ tham chiếu cho frontend, back
 - **Chef:** cập nhật trạng thái phục vụ món trong ngày tại chi nhánh; tiếp nhận order; đánh dấu món hoàn tất hoặc hủy khi không thể chế biến.
 - **Cashier:** tra cứu hóa đơn theo bàn, xác nhận thanh toán tiền mặt hoặc chuyển khoản thủ công, xử lý yêu cầu hỗ trợ, in hóa đơn và báo cáo.
 - **Web Visitor:** xem thực đơn đang phục vụ và giá theo chi nhánh trên website công cộng.
-- **Admin:** quản lý danh mục món và giá niêm yết toàn chuỗi, tài khoản/vai trò, chi nhánh và bàn.
+- **Admin toàn chuỗi** (`UserAccount.branchId` không gắn chi nhánh): quản lý món và giá niêm yết toàn chuỗi, tài khoản/vai trò ở mọi chi nhánh, chi nhánh và bàn.
+- **Admin chi nhánh** (`UserAccount.branchId` có giá trị): quản lý tài khoản nội bộ và bàn thuộc chi nhánh được gán; không sửa món/giá niêm yết toàn chuỗi, không quản lý chi nhánh khác hoặc tạo/sửa cấu hình chi nhánh.
 
-Chef, Cashier và Admin dùng `UserAccount`, phân biệt bằng `role`. Chef và Cashier phải gắn với một chi nhánh; Admin có thể không gắn chi nhánh. Customer và Web Visitor là actor, không phải lớp tài khoản nhân viên.
+Chef, Cashier và Admin dùng `UserAccount`, phân biệt bằng `role`. Chef và Cashier phải gắn với một chi nhánh. Admin không gắn chi nhánh thì có quyền toàn chuỗi; Admin gắn chi nhánh thì chỉ có phạm vi quản lý nêu trên. Customer và Web Visitor là actor, không phải lớp tài khoản nhân viên.
 
 ## Quy tắc nghiệp vụ đã chốt
 

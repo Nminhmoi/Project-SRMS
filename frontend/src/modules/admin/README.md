@@ -51,5 +51,7 @@ Kết quả dự kiến: `dist/admin/`; chưa kiểm chứng Vite build trong m�
 
 Service được truyền qua prop `service` của AdminModule; sau khi nhóm thống nhất API và xác thực, thay adapter mock bằng API thật. Backend phải tự kiểm tra quyền, trạng thái phiên, tính duy nhất, xóa mềm, giao dịch và lưu lịch sử giá; không tin dữ liệu kiểm tra phía frontend. Chưa tự đặt endpoint, DTO hoặc thay đổi mô hình UML/ERD. Đăng nhập liên phân hệ và chính sách quyền thực tế cần nhóm chốt khi tích hợp.
 
+Theo quy tắc nhóm đã chốt: Admin không gắn chi nhánh quản lý toàn chuỗi; Admin gắn chi nhánh chỉ quản lý tài khoản và bàn trong phạm vi đó. Giao diện ẩn mục món/chi nhánh cho Admin chi nhánh; service demo cũng chặn sửa cấu hình toàn chuỗi.
+
 Đã kiểm tra 19 test logic demo bằng Node.js, chưa chạy build/render giao diện bằng React do cache npm không có gói Vite đã ghim. Cần chạy `npm ci`, `npm run dev` và kiểm tra bằng trình duyệt trên máy thành viên.
 

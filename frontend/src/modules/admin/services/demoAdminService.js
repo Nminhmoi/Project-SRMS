@@ -72,6 +72,9 @@ export function createDemoAdminService(initial = createSeed()) {
   const checkScope=(actor,targetBranchId)=>{
     if(actor.branchId && actor.branchId!==targetBranchId) throw new AdminDemoError('Bạn không có quyền tại chi nhánh này.');
   };
+  const checkChainAdmin=actor=>{
+    if(actor.branchId) throw new AdminDemoError('Admin chi nhánh không có quyền quản lý cấu hình toàn chuỗi.');
+  };
   return {
     async login({username,password}) {
       checkNetwork();
@@ -85,7 +88,7 @@ export function createDemoAdminService(initial = createSeed()) {
     async getData(){ checkAdmin(); return snapshot(); },
     setOffline(value){ offline=Boolean(value); }, // test hook, not a UI control
     async saveDish(form,id){
-      const actor=checkAdmin(); errorIf(validateDish(form,data.dishes,id),'Dữ liệu không hợp lệ. Vui lòng kiểm tra thông tin món.');
+      const actor=checkAdmin(); checkChainAdmin(actor); errorIf(validateDish(form,data.dishes,id),'Dữ liệu không hợp lệ. Vui lòng kiểm tra thông tin món.');
       const existing=data.dishes.find(d=>d.id===id && !d.isDeleted);
       if(id&&!existing) throw new AdminDemoError('Không tìm thấy món cần sửa.');
       const record={id:existing?.id||nextId(data.dishes,'M'),name:clean(form.name),category:clean(form.category),image:clean(form.image),price:Number(form.price),isDeleted:false};
@@ -96,7 +99,7 @@ export function createDemoAdminService(initial = createSeed()) {
       return snapshot();
     },
     async deleteDish(id){
-      checkAdmin(); const d=data.dishes.find(d=>d.id===id&&!d.isDeleted);
+      const actor=checkAdmin(); checkChainAdmin(actor); const d=data.dishes.find(d=>d.id===id&&!d.isDeleted);
       if(!d) throw new AdminDemoError('Không tìm thấy món ăn.');
       if(!dishCanDelete(id,data.activeOrders)) throw new AdminDemoError('Món ăn đang nằm trong đơn hàng hoạt động. Không thể xóa.');
       data.dishes=data.dishes.map(d=>d.id===id?{...d,isDeleted:true}:d); return snapshot();
@@ -118,7 +121,7 @@ export function createDemoAdminService(initial = createSeed()) {
       data.users=data.users.map(v=>v.id===id?{...v,status:v.status==='Active'?'Locked':'Active'}:v); return snapshot();
     },
     async saveBranch(form,id){
-      const actor=checkAdmin();checkScope(actor,id||''); errorIf(validateBranch(form),'Vui lòng kiểm tra thông tin chi nhánh.');
+      const actor=checkAdmin();checkChainAdmin(actor); errorIf(validateBranch(form),'Vui lòng kiểm tra thông tin chi nhánh.');
       const existing=data.branches.find(b=>b.id===id);
       if(id&&!existing) throw new AdminDemoError('Không tìm thấy chi nhánh.');
       const record={id:existing?.id||nextId(data.branches,'CN'),name:clean(form.name),address:clean(form.address),phone:clean(form.phone),status:form.status};

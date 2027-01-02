@@ -17,7 +17,7 @@ export function TablesPage({data,branchId,onBack,onEdit,onDelete}){
   const branch=data.branches.find(b=>b.id===branchId);
   const tables=data.tables.filter(t=>t.branchId===branchId);
   return <>
-    <Button onClick={onBack} className="sa-back">← Chi nhánh</Button>
+    {onBack&&<Button onClick={onBack} className="sa-back">← Chi nhánh</Button>}
     <PageHeading title="Sơ đồ bàn ăn" description={(branch?.name||'Chi nhánh')+' · Quản lý mã bàn và thiết bị'} action={<Button kind="primary" onClick={()=>onEdit('table')}>+ Thêm bàn</Button>}/>
     <section className="sa-panel">
       <div className="sa-panel-heading"><div><h2>Sơ đồ & định danh bàn</h2><p className="sa-muted">Bàn đang phục vụ không được xóa khi phiên chưa đóng.</p></div><div className="sa-actions"><Badge tone="green">Bàn trống</Badge><Badge tone="amber">Đang phục vụ</Badge></div></div>

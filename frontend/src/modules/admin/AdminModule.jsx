@@ -16,11 +16,12 @@ const saveMethods={dish:'saveDish',user:'saveUser',branch:'saveBranch',table:'sa
 function Shell({user,data,page,branchId,onNavigate,onLogout,children}){
   const branch=data.branches.find(b=>b.id===branchId)||data.branches[0];
   const initials=(user.fullName||'Admin').split(' ').filter(Boolean).map(v=>v[0]).slice(0,2).join('').toUpperCase();
+  const visibleNav=user.branchId?[{id:'users',label:'Tài khoản & phân quyền'},{id:'tables',label:'Bàn ăn'}]:nav;
   return <div className="sa-layout">
     <aside className="sa-sidebar">
       <div className="sa-brand"><span className="sa-brand-mark">S</span><div><strong>SRMS</strong><small>BACK-OFFICE</small></div></div>
       <div className="sa-side-rule"/><h2>QUẢN TRỊ</h2>
-      <nav aria-label="Menu quản trị">{nav.map(n=><button className={'sa-nav-item'+(page===n.id||(page==='tables'&&n.id==='branches')?' is-active':'')} aria-current={page===n.id||(page==='tables'&&n.id==='branches')?'page':undefined} key={n.id} type="button" onClick={()=>onNavigate(n.id)}>{n.label}</button>)}</nav>
+      <nav aria-label="Menu quản trị">{visibleNav.map(n=><button className={'sa-nav-item'+(page===n.id||(page==='tables'&&n.id==='branches')?' is-active':'')} aria-current={page===n.id||(page==='tables'&&n.id==='branches')?'page':undefined} key={n.id} type="button" onClick={()=>onNavigate(n.id)}>{n.label}</button>)}</nav>
       <div className="sa-sidebar-footer"><small>Phiên đăng nhập Admin</small><Button onClick={onLogout}>Đăng xuất</Button></div>
     </aside>
     <div className="sa-main">
@@ -71,7 +72,7 @@ export default function AdminModule({service:providedService}={}){
   useEffect(()=>{if(!toast)return;const timer=setTimeout(()=>setToast(null),4500);return()=>clearTimeout(timer);},[toast]);
   async function login(credentials){
     const account=await service.login(credentials);
-    try{const next=await service.getData();setData(next);setUser(account);setBranchId(account.branchId||next.branches[0]?.id||'');setPage('menu');setToast(null);}
+    try{const next=await service.getData();setData(next);setUser(account);setBranchId(account.branchId||next.branches[0]?.id||'');setPage(account.branchId?'tables':'menu');setToast(null);}
     catch(e){await service.logout();throw e;}
   }
   async function logout(){await service.logout();setUser(null);setData(null);setModal(null);setToast(null);setPage('menu');}
@@ -104,7 +105,7 @@ export default function AdminModule({service:providedService}={}){
       {page==='menu'&&<DishesPage data={data} onEdit={edit} onDelete={remove} onHistory={()=>setModal({mode:'history'})}/>}
       {page==='users'&&<UsersPage data={data} onEdit={edit} onToggle={record=>setModal({mode:'confirm',entity:'user',record})}/>}
       {page==='branches'&&<BranchesPage data={data} selectedBranchId={branchId} onEdit={edit} onViewTables={viewTables}/>}
-      {page==='tables'&&<TablesPage data={data} branchId={branchId} onBack={()=>navigate('branches')} onEdit={edit} onDelete={remove}/>}
+      {page==='tables'&&<TablesPage data={data} branchId={branchId} onBack={user.branchId?undefined:()=>navigate('branches')} onEdit={edit} onDelete={remove}/>}
       {toast&&<div className="sa-toast" role="status"><span>{toast.message}</span><button onClick={()=>setToast(null)} aria-label="Đóng thông báo" type="button">×</button></div>}
       {modal?.mode==='edit'&&<EditDialog key={modal.entity+':'+(modal.record?.id||'new')} type={modal.entity} record={modal.record} data={data} branchId={branchId} onClose={()=>setModal(null)} onSave={save}/>}
       {modal?.mode==='confirm'&&<ConfirmDialog key={modal.entity+modal.record.id} modal={modal} onConfirm={confirm} onClose={()=>setModal(null)}/>}
